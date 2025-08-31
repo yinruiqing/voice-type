@@ -23,24 +23,20 @@ class AudioProcessingThread(QThread):
     log_signal = pyqtSignal(str)
     status_update = pyqtSignal(str)
     
-    def __init__(self, audio_data, config, ai_processor, command_executor):
+    def __init__(self, audio_data, config, ai_processor, command_executor, selected_text=None):
         super().__init__()
         self.audio_data = audio_data
         self.config = config
         self.ai_processor = ai_processor
         self.command_executor = command_executor
+        self.selected_text = selected_text  # 预先获取的选中文本
     
     def run(self):
         try:
             self.log_signal.emit("正在处理音频数据...")
             
-            # 首先获取当前选中的文本（在语音识别之前）
-            self.log_signal.emit("正在获取选中文本...")
-            selected_text = self.command_executor.get_selected_text()
-            if selected_text:
-                self.log_signal.emit(f"检测到选中文本: '{selected_text}'")
-            else:
-                self.log_signal.emit("没有检测到选中文本")
+            # 使用预先获取的选中文本（已在主线程中获取）
+            selected_text = self.selected_text
             
             # 语音转文本
             current_asr = self.ai_processor.asr_manager.default_provider or "未知"
@@ -407,12 +403,21 @@ class MainWindow(QMainWindow):
             audio_data = self.audio_recorder.stop_recording()
             
             if audio_data is not None:
-                # 启动处理线程
+                # 在处理音频之前先获取选中文本
+                self.add_log("正在获取选中文本...")
+                selected_text = self.command_executor.get_selected_text()
+                if selected_text:
+                    self.add_log(f"检测到选中文本: '{selected_text}'")
+                else:
+                    self.add_log("没有检测到选中文本")
+                
+                # 启动处理线程，传入预先获取的选中文本
                 self.processing_thread = AudioProcessingThread(
                     audio_data,
                     self.config,
                     self.ai_processor,
-                    self.command_executor
+                    self.command_executor,
+                    selected_text  # 传入预先获取的选中文本
                 )
                 
                 # 连接信号

@@ -179,6 +179,7 @@ class CredentialsManager:
                 self.formalize = "自动改进"  # 保持原有默认值
                 self.temperature = settings.get("temperature", 0.2)
                 self.max_tokens = settings.get("max_tokens", 2048)
+                self.fast_mode = settings.get("fast_mode", False)  # 快速模式设置
                 
                 # ASR服务配置
                 bytedance_config = credentials.get("bytedance", {})

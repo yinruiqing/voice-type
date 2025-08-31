@@ -52,6 +52,11 @@ class AIProcessor:
             text: Input text to formalize
             provider: Optional LLM provider name to use
         """
+        # 检查快速模式设置
+        if hasattr(self.config, 'fast_mode') and self.config.fast_mode:
+            print("⚡ 快速模式：跳过文本改进")
+            return text
+            
         formalize_option = self.config.formalize
         
         # 根据设置决定是否改进文本
